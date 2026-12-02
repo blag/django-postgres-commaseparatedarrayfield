@@ -1,0 +1,66 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: "v6.0.0"
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: debug-statements
+      - id: detect-aws-credentials
+        args: ["--allow-missing-credentials"]
+      - id: detect-private-key
+      # - id: end-of-file-fixer
+      - id: mixed-line-ending
+      # - id: trailing-whitespace
+
+  # Check for secret leaks
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    # uv version.
+    rev: 0.11.28
+    hooks:
+      # Update the uv lockfile
+      - id: uv-lock
+
+  # - repo: https://github.com/ecugol/pre-commit-hooks-django
+  #   rev: v0.4.0  # Use the ref you want to point at
+  #   hooks:
+  #     - id: check-untracked-migrations
+  #       # Optional, if specified, hook will work only on these branches
+  #       # otherwise it will work on all branches
+  #       # args: ["--branches", "master", "main", "other_branch"]
+  #     - id: check-unapplied-migrations
+  #     - id: check-absent-migrations
+  #     - id: po-location-format
+  #       # Mandatory, select one of the following options:
+  #       # file: show only the file path as location
+  #       # never: remove all locations
+  #       args: ["--add-location", "file"]
+
+  # Run ruff to format Python files
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Ruff version.
+    rev: v0.15.21
+    hooks:
+      - id: ruff-check
+        args: [--fix, --exit-non-zero-on-fix]
+        fail_fast: true
+      - id: ruff-format
+        args: [--line-length, "120"]
+
+  # Automagically upgrade Python files to use syntax from newer versions of Python
+  # - repo: https://github.com/asottile/pyupgrade
+  #   rev: v3.21.2
+  #   hooks:
+  #   - id: pyupgrade
+  #     fail_fast: true
+
+  # Automagically upgrade projects to use semantics in the specified Django version
+  # - repo: https://github.com/adamchainz/django-upgrade
+  #   rev: 1.31.1
+  #   hooks:
+  #   - id: django-upgrade
+  #     args: ["--target-version", "5.0"]

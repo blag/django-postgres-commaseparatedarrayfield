@@ -1,0 +1,91 @@
+# Byte-compiled / optimized / DLL files
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/*.whl
+
+# C extensions
+*.so
+
+# Compiled source #
+###################
+*.com
+*.class
+*.dll
+*.exe
+*.o
+*.so
+
+# Unit test / coverage files and reports
+.tox/
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+htmlcov/
+
+# Git things #
+##############
+.git-*
+.git_*
+.git/
+
+# Packages #
+############
+# it's better to unpack these files and commit the raw source
+# git has its own built in compression methods
+**/*.7z
+**/*.dmg
+**/*.gz
+**/*.iso
+**/*.jar
+**/*.rar
+**/*.tar
+**/*.zip
+
+# Logs and databases #
+######################
+*.log
+*.sql
+*.sqlite
+*.sqlite3
+
+# OS generated files #
+######################
+**/.DS_Store
+**/.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+ehthumbs.db
+Thumbs.db
+*-privatekey.p12
+git-credential-osxkeychain
+
+# Editor and environment files #
+**/*~
+.env
+.envrc
+
+# Ignore caches
+.testmondata/
+.pytest_cache/
+.ruff_cache/
+
+# Ignore virtualenv directories
+site-packages
+site-packages/
+venv
+venv/
+.venv/
+
+# Ignore development files in local dir
+**/*.sublime-project
+**/*.sublime-workspace
+**/*.bak
+**/*.bak/
+
+# Ignore uv.lock, since this is a library package
+uv.lock

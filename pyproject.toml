@@ -1,0 +1,81 @@
+[build-system]
+requires = ["uv_build>=0.12.1,<0.14.0"]
+build-backend = "uv_build"
+
+[project]
+name = "django-postgres-commaseparatedarrayfield"
+version = "1.0.0"
+description = "Django model field for PostgreSQL ArrayField that can import comma-separated values"
+readme = "README.md"
+authors = [
+    { name = "blag", email = "blag@users.noreply.github.com" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["arrayfield", "comma-separated", "django", "postgres", "postgresql"]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+    "django >= 5.2",
+    "psycopg[binary] >= 3.1",
+]
+[project.urls]
+Homepage = "https://github.com/blag/django-postgres-commaseparatedarrayfield"
+Repository = "https://github.com/blag/django-postgres-commaseparatedarrayfield"
+Issues = "https://github.com/blag/django-postgres-commaseparatedarrayfield/issues"
+
+[dependency-groups]
+dev = [
+    "django-extensions>=4.1",
+    "pytest >= 9.0.0,<9.2",
+    "pytest-cov >= 7.1.0",
+    "pytest-django >= 4.14.0",
+]
+
+[tool.coverage.run]
+branch = true
+omit = [
+    "src/tests/conftest.py",
+    "src/tests/**",
+    "src/examples/**",
+]
+
+[tool.coverage.report]
+format = "text"
+
+[tool.coverage.html]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE="tests.settings"
+addopts = """
+--verbose
+--cov-branch
+--no-cov-on-fail
+--cov-report=term
+--cov-report=html
+"""
+pythonpath = [
+    "src",
+]
+testpaths = [
+    "src/tests/",
+]
+
+[tool.uv]
+required-version = ">= 0.12.1"
+
+[tool.uv.build-backend]
+module-name = "pg_commaseparatedarrayfield"
+module-root = "src"
