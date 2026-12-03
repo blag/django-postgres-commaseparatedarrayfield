@@ -1,6 +1,6 @@
 from importlib import metadata
 
-from .fields import *
+from .fields import *  # noqa: F403
 
 # Fall back for development checkouts where the package isn't installed yet.
 try:

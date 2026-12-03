@@ -1,11 +1,13 @@
 import os
-import pytest
+from typing import cast
 
+import pytest
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from pg_commaseparatedarrayfield import (
+from examples.models import GeoName
+from pg_commaseparatedarrayfield.fields import (
     CommaSeparatedArrayField,
     CommaSeparatedArrayFormField,
 )
@@ -31,6 +33,7 @@ class TestInit:
     def test_user_provided_default_is_preserved(self):
         def rtn_list():
             return ["a"]
+
         field = CommaSeparatedArrayField(models.CharField(), default=rtn_list)
         assert field.default is rtn_list
         assert field.get_default() == ["a"]
@@ -289,36 +292,28 @@ class TestPreSave:
         return obj
 
     def test_string_is_parsed_and_set_on_instance(self):
-        from examples.models import GeoName
-
-        field = GeoName._meta.get_field("alternatenames")
+        field = cast(models.Field, GeoName._meta.get_field("alternatenames"))
         obj = self._make_instance("a, b, c")
         result = field.pre_save(obj, add=True)
         assert result == ["a", "b", "c"]
         assert obj.alternatenames == ["a", "b", "c"]
 
     def test_quoted_string_is_parsed(self):
-        from examples.models import GeoName
-
-        field = GeoName._meta.get_field("alternatenames")
+        field = cast(models.Field, GeoName._meta.get_field("alternatenames"))
         obj = self._make_instance('x,"y, z",w')
         result = field.pre_save(obj, add=True)
         assert result == ["x", "y, z", "w"]
         assert obj.alternatenames == ["x", "y, z", "w"]
 
     def test_list_is_unchanged(self):
-        from examples.models import GeoName
-
-        field = GeoName._meta.get_field("alternatenames")
+        field = cast(models.Field, GeoName._meta.get_field("alternatenames"))
         obj = self._make_instance(["a", "b"])
         result = field.pre_save(obj, add=True)
         assert result == ["a", "b"]
         assert obj.alternatenames == ["a", "b"]
 
     def test_none_is_unchanged(self):
-        from examples.models import GeoName
-
-        field = GeoName._meta.get_field("alternatenames")
+        field = cast(models.Field, GeoName._meta.get_field("alternatenames"))
         obj = self._make_instance(None)
         result = field.pre_save(obj, add=True)
         assert result is None
@@ -481,16 +476,12 @@ class TestFormFieldClean:
         assert ff.clean('x,"y, z",w') == ["x", "y, z", "w"]
 
     def test_clean_with_max_length_exceeded(self):
-        ff = CommaSeparatedArrayFormField(
-            base_field=forms.CharField(max_length=5), max_length=2
-        )
+        ff = CommaSeparatedArrayFormField(base_field=forms.CharField(max_length=5), max_length=2)
         with pytest.raises(ValidationError):
             ff.clean("aaaaaa,bb")  # "aaaaaa" exceeds max_length=5
 
     def test_clean_with_item_count_exceeded(self):
-        ff = CommaSeparatedArrayFormField(
-            base_field=forms.CharField(max_length=50), max_length=2
-        )
+        ff = CommaSeparatedArrayFormField(base_field=forms.CharField(max_length=50), max_length=2)
         with pytest.raises(ValidationError):
             ff.clean("a,b,c")  # 3 items exceeds max_length=2
 
@@ -501,6 +492,7 @@ class TestFormFieldClean:
         with pytest.raises(ValidationError) as exc_info:
             ff.to_python("a, 1, b")
         # Two items ("a" and "b") fail IntegerField.to_python
+        assert exc_info.value.error_list is not None
         assert len(exc_info.value.error_list) == 2
         assert "Item 1" in str(exc_info.value)
         assert "Item 3" in str(exc_info.value)
@@ -521,8 +513,6 @@ _requires_db = pytest.mark.skipif(
 @pytest.mark.django_db
 class TestModelIntegration:
     def test_create_with_comma_string(self):
-        from examples.models import GeoName
-
         obj = GeoName.objects.create(
             geonameid=1,
             name="Paris",
@@ -537,8 +527,6 @@ class TestModelIntegration:
         assert obj.alternatenames == ["Paris", "Paris9", "Paris XI", "Paris XII"]
 
     def test_create_with_list(self):
-        from examples.models import GeoName
-
         obj = GeoName.objects.create(
             geonameid=2,
             name="London",
@@ -553,8 +541,6 @@ class TestModelIntegration:
         assert obj.alternatenames == ["London", "Lundin"]
 
     def test_create_with_quoted_comma_string(self):
-        from examples.models import GeoName
-
         obj = GeoName.objects.create(
             geonameid=5,
             name="Quoted",
@@ -569,8 +555,6 @@ class TestModelIntegration:
         assert obj.alternatenames == ["Paris", "Paris, XI", "Paris9"]
 
     def test_default_is_empty_list(self):
-        from examples.models import GeoName
-
         obj = GeoName(
             geonameid=3,
             name="Test",
@@ -584,8 +568,6 @@ class TestModelIntegration:
         assert obj.alternatenames == []
 
     def test_none_alternatenames(self):
-        from examples.models import GeoName
-
         obj = GeoName(
             geonameid=4,
             name="Null",
@@ -600,10 +582,7 @@ class TestModelIntegration:
         assert obj.alternatenames is None
 
     def test_admin_form_uses_custom_form_field(self):
-        from django.forms import models as form_models
-        from examples.models import GeoName
-
-        form_class = form_models.modelform_factory(GeoName, fields=["geonameid", "alternatenames"])
+        form_class = forms.models.modelform_factory(GeoName, fields=["geonameid", "alternatenames"])
         form = form_class()
         ff = form.fields["alternatenames"]
         assert isinstance(ff, CommaSeparatedArrayFormField)

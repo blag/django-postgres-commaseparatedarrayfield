@@ -3,6 +3,7 @@ repos:
     rev: "v6.0.0"
     hooks:
       - id: check-merge-conflict
+      - id: check-toml
       - id: check-yaml
       - id: debug-statements
       - id: detect-aws-credentials
@@ -51,7 +52,14 @@ repos:
       - id: ruff-format
         args: [--line-length, "120"]
 
-  # Automagically upgrade Python files to use syntax from newer versions of Python
+  # Run ty to check typing and type hints
+  - repo: https://github.com/astral-sh/ty-pre-commit
+    # ty version.
+    rev: v1.0.0
+    hooks:
+      - id: ty
+
+   # Automagically upgrade Python files to use syntax from newer versions of Python
   # - repo: https://github.com/asottile/pyupgrade
   #   rev: v3.21.2
   #   hooks:

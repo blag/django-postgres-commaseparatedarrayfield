@@ -24,7 +24,11 @@ class GeoName(models.Model):
     timezone = models.CharField(blank=True, null=True, default=None, max_length=40)
     modification_date = models.DateField(auto_now=True)
     children = models.ManyToManyField(
-        "self", related_name="parents", symmetrical=False, through="GeoNameRelation", through_fields=("parent", "child"),
+        "self",
+        related_name="parents",
+        symmetrical=False,
+        through="GeoNameRelation",
+        through_fields=("parent", "child"),
     )
 
     class Meta:

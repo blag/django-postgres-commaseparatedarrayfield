@@ -3,9 +3,8 @@ import io
 
 from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.forms import SimpleArrayField
-from django.core.exceptions import ValidationError
 from django.contrib.postgres.utils import prefix_validation_error
-
+from django.core.exceptions import ValidationError
 
 __all__ = ["CommaSeparatedArrayField", "CommaSeparatedArrayFormField"]
 
@@ -115,10 +114,7 @@ class CommaSeparatedArrayFormField(SimpleArrayField):
 
     def prepare_value(self, value):
         if isinstance(value, list):
-            return self.delimiter.join(
-                self._prepare_item(str(self.base_field.prepare_value(v)))
-                for v in value
-            )
+            return self.delimiter.join(self._prepare_item(str(self.base_field.prepare_value(v))) for v in value)
         return value
 
     def _prepare_item(self, s):
